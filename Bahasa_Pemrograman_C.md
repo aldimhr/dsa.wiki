@@ -6,7 +6,7 @@ Hello, C!
 
 # Overview
   Sama seperti ketika belajar bahasa pemrograman yang lain, pertama kali yang umum dilakukan adalah mencetak string
-  "Hello, world!" ke layar, di C kita bisa menulis kode sepert ini [hello.c]()
+  "Hello, world!" ke layar, di C kita bisa menulis kode sepert ini [hello.c](https://github.com/aldimhr/dsa/blob/main/bahasa_c/hello.c)
 
   Selanjutnya, kita perlu compile kode C kita ke dalam bentuk file yang bisa dijalankan dengan cara menjalankan
   command
@@ -33,11 +33,14 @@ Hello, C!
 
   `printf()` dalam program ini adalah function yang diambil dari library standar input/ouput (`#include <stdio.h>`)
   
-## Latihan
-  - Jalankan program "Hello, world!\n" di system kamu, dan hapus beberapa kode untuk melihat error yang ditampilkan
-  - Buat perubahan dalam kode misalnya mengubah `\n` dengan `\c`
+  > Latihan
+  > - Jalankan program "Hello, world!\n" di system kamu, dan hapus beberapa kode untuk melihat error yang ditampilkan
+  > - Buat perubahan dalam kode misalnya mengubah `\n` dengan `\c`
+
+
 
 # Types, Operators and Expressions
+
 # Control Flow
 # Function and Program Structure
 # Pointers and Arrays
