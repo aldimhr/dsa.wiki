@@ -17,8 +17,7 @@ Hello, C!
   ```bash
   cc hello.c -o ouput
   ```
-
-  Setelah itu kita bisa menjalankan program pertama kita
+Setelah itu kita bisa menjalankan program pertama kita
   ```bash
   ./output
   ```
@@ -58,50 +57,50 @@ untuk C adalah gcc yang sudah terinstall secara otomatis di banyak operating
 system Unix-like.
 
 Proses compilation source code C terbagi manjadi 4 fase
-- Preprocessing Phase
-Di fase ini Preprocessor (cpp) akan mengubah semua source code C yang
-berawalan '#'. 
+- Preprocessing Phase </br>
+    Di fase ini Preprocessor (cpp) akan mengubah semua source code C yang
+    berawalan '#'. 
 
-Contohnya dalam kode hello.c adalah `#include <stdio.h>`
-akan memberitahu preprocessor untuk membaca content dari system header
-file `stdio.h` dan langsung ditambahkan ke program text.
+    Contohnya dalam kode hello.c adalah `#include <stdio.h>`
+    akan memberitahu preprocessor untuk membaca content dari system header
+    file `stdio.h` dan langsung ditambahkan ke program text.
 
-Output dari fase ini adalah file dengan akhiran `*.i`.
+    Output dari fase ini adalah file dengan akhiran `*.i`.
 
-Selain `#include`, Preprocessor directive yang umum di C adalah `#define`.
+    Selain `#include`, Preprocessor directive yang umum di C adalah `#define`.
 
-- Compilation Phase
-Compiler (cc1) akan mengubah text file `hello.i` menjadi text file
-`hello.s`, yang berisi assembly-language program. Contoh outputnya
-seperti ini
-``` 
- main:
-     subq   $8, %rsp
-     movl   $.LC0, %edi
-     call   puts
-     movl   $0, %eax
-     addq   $8, %rsp
-     ret
-```
+- Compilation Phase </br>
+    Compiler (cc1) akan mengubah text file `hello.i` menjadi text file
+    `hello.s`, yang berisi assembly-language program. Contoh outputnya
+    seperti ini
+    ``` 
+     main:
+         subq   $8, %rsp
+         movl   $.LC0, %edi
+         call   puts
+         movl   $0, %eax
+         addq   $8, %rsp
+         ret
+    ```
 
-- Assembly Phase
-Selanjutnya assembler (as) akan mengubah `hello.s` ke machine
-language instruction, dikemas dalam bentuk yang dikenal dengan
-`relocatable object program`, dan menyimpan hasilnya dalam
-`hello.o`.
+- Assembly Phase </br>
+    Selanjutnya assembler (as) akan mengubah `hello.s` ke machine
+    language instruction, dikemas dalam bentuk yang dikenal dengan
+    `relocatable object program`, dan menyimpan hasilnya dalam
+    `hello.o`.
 
-- Linking Phase
-Jika kita lihat lagi dalam kode `hello.c`, didalamnya memanggil
-`printf()` yang mana function tersebut adalah bagian dari 
-`standard c library` yang disediakan oleh standard C Compiler.
+- Linking Phase </br>
+    Jika kita lihat lagi dalam kode `hello.c`, didalamnya memanggil
+    `printf()` yang mana function tersebut adalah bagian dari 
+    `standard c library` yang disediakan oleh standard C Compiler.
 
-function `printf()` ada di file terpisah yaitu `printf.o`, yang 
-mana perlu dilakukan merging dengan source code yang sudah kita 
-buat `hello.o`.
+    function `printf()` ada di file terpisah yaitu `printf.o`, yang 
+    mana perlu dilakukan merging dengan source code yang sudah kita 
+    buat `hello.o`.
 
-Linker (ld) handle proses merging ini. Hasil dari merging adalah
-file `hello`, yang merupakan executable object file yang siap untuk
-diload ke memory dan diexecute system.
+    Linker (ld) handle proses merging ini. Hasil dari merging adalah
+    file `hello`, yang merupakan executable object file yang siap untuk
+    diload ke memory dan diexecute system.
 
 # C Version
 # Types, Operators and Expressions
