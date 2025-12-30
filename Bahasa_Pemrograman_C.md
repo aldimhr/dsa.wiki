@@ -57,7 +57,7 @@ untuk C adalah gcc yang sudah terinstall secara otomatis di banyak operating
 system Unix-like.
 
 Proses compilation source code C terbagi manjadi 4 fase
-- Preprocessing Phase </br>
+- Preprocessing Phase.
     Di fase ini Preprocessor (cpp) akan mengubah semua source code C yang
     berawalan '#'. 
 
@@ -69,7 +69,7 @@ Proses compilation source code C terbagi manjadi 4 fase
 
     Selain `#include`, Preprocessor directive yang umum di C adalah `#define`.
 
-- Compilation Phase </br>
+- Compilation Phase.
     Compiler (cc1) akan mengubah text file `hello.i` menjadi text file
     `hello.s`, yang berisi assembly-language program. Contoh outputnya
     seperti ini
@@ -83,13 +83,13 @@ Proses compilation source code C terbagi manjadi 4 fase
          ret
     ```
 
-- Assembly Phase </br>
+- Assembly Phase.
     Selanjutnya assembler (as) akan mengubah `hello.s` ke machine
     language instruction, dikemas dalam bentuk yang dikenal dengan
     `relocatable object program`, dan menyimpan hasilnya dalam
     `hello.o`.
 
-- Linking Phase </br>
+- Linking Phase.
     Jika kita lihat lagi dalam kode `hello.c`, didalamnya memanggil
     `printf()` yang mana function tersebut adalah bagian dari 
     `standard c library` yang disediakan oleh standard C Compiler.
