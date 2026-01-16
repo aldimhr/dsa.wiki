@@ -1,5 +1,5 @@
 Hello, C!
-https://beej.us/guide/bgc/html/split/strings.html
+https://beej.us/guide/bgc/html/split/file-inputoutput.html#file-inputoutput
 
 # Intro
   Tulisan ini dibuat berdasarkan sumber-sumber berikut:
@@ -10,10 +10,12 @@ https://beej.us/guide/bgc/html/split/strings.html
 # Overview
 
 # Hello, world!
-  Sama seperti ketika belajar bahasa pemrograman yang lain, pertama kali yang umum dilakukan adalah mencetak string
-  "Hello, world!" ke layar, di C kita bisa menulis kode sepert ini [hello.c](https://github.com/aldimhr/dsa/blob/main/bahasa_c/hello.c)
+  Sama seperti ketika belajar bahasa pemrograman yang lain, pertama kali 
+  yang umum dilakukan adalah mencetak string "Hello, world!" ke layar, di 
+  C kita bisa menulis kode sepert ini [hello.c](https://github.com/aldimhr/dsa/blob/main/bahasa_c/hello.c)
 
-  Selanjutnya, kita perlu compile kode C kita ke dalam bentuk file yang bisa dijalankan dengan cara execute
+  Selanjutnya, kita perlu compile kode C kita ke dalam bentuk file yang 
+  bisa dijalankan dengan cara execute
   command
   ```bash
   cc hello.c -o ouput
@@ -25,24 +27,34 @@ Setelah itu kita bisa menjalankan program pertama kita
 
   Setelah dijalankan maka di terminal akan tercetak string `Hello, world!`
 
-  > Dari proses diatas kita bisa lihat di C kita perlu melakukan beberapa step hingga kode dapat dijalankan
-  > `source code -> compile -> executable object -> output`. Proses ini akan dibahas lebih detail di bagian yang lain.
+  > Dari proses diatas kita bisa lihat di C kita perlu melakukan beberapa 
+  > step hingga kode dapat dijalankan
+  > `source code -> compile -> executable object -> output`. Proses ini akan 
+  > dibahas lebih detail di bagian yang lain.
 
-  Pertama kita bahas dulu kode yang sudah dibuat sebelumnya, dibaris paling atas ada `#include <stdio.h>`, ini adalah
-  cara bahasa C untuk memuat library standard input/output.
+  Pertama kita bahas dulu kode yang sudah dibuat sebelumnya, dibaris paling 
+  atas ada `#include <stdio.h>`, ini adalah cara bahasa C untuk memuat 
+  library standard input/output.
   
-  Baris ke 3 ada function `int main()`, ini adalah fungsi spesial, fungsi yang harus ada di setiap program C.
-  Baris ke 4 dan 5 adalah badan atau isi dari function main, didalamnya terisi 2 statement, yaitu 
-  `printf("Hello, world!\n");` yang merupakan function call statement dan `return 0;` yang merupakan return statement.
+  Baris ke 3 ada function `int main()`, ini adalah fungsi spesial, fungsi 
+  yang harus ada di setiap program C.
 
-  Function seperti `printf()` bukan bagian dari bahasa C, tapi diambil dari standard libarry input/output
-  (`#include <stdio.h>`) yang normalnya bisa diakses program C. 
+  Baris ke 4 dan 5 adalah badan atau isi dari function main, didalamnya 
+  terisi 2 statement, yaitu 
+  `printf("Hello, world!\n");` yang merupakan function call statement 
+  dan `return 0;` yang merupakan return statement.
 
-  Perilaku `printf` sudah diatur oleh standard resmi C yaitu ANSI C. Sehingga semua compiler yang mengikuti
+  Function seperti `printf()` bukan bagian dari bahasa C, tapi diambil dari 
+  standard libarry input/output (`#include <stdio.h>`) yang normalnya bisa 
+  diakses program C. 
+
+  Perilaku `printf` sudah diatur oleh standard resmi C yaitu ANSI C. 
+  Sehingga semua compiler yang mengikuti
   standard tersebut wajib membuat `printf` bekerja dengan cara yang sama.
   
   > Latihan
-  > - Jalankan program "Hello, world!\n" di system kamu, dan hapus beberapa kode untuk melihat error yang ditampilkan
+  > - Jalankan program "Hello, world!\n" di system kamu, dan hapus beberapa 
+  > kode untuk melihat error yang ditampilkan
   > - Buat perubahan dalam kode misalnya mengubah `\n` dengan `\c`
 
 
@@ -398,15 +410,338 @@ int *p = NULL;
 
 # Array
 
+```c
+int arr[4]; // inisiasi array
+arr[0] = 1; // isi array di index ke-0
+arr[1] = 2; // isi array di index ke-1
 
+// baca isi array
+for(int i = 0; i < 4; i++){
+    printf("%d\n", arr[i]);
+}
+```
+
+Ketika kita mendeklarasikan Array dalam bahasa C, kita harus memberikan
+ukuran fixed.
+
+## Array length
+
+Bahasa C tidak menyimpan ukuran array build-in, kita bisa menghitung ukuran
+array dengan build-in function `sizeof()`.
+
+```c
+int x[12];
+int len = sizeof(x) / sizeof(int);
+```
+
+Tapi, kita hanya bisa melakukan perhitungan secara manual ketika berada diluar
+scope. Maksudnya, kita tidak bisa menghitung argumen yang dilempar melalui
+parameter sebuah function. Contohnya
+
+```c
+void foo(int x[12]){
+    printf("ukuran dari x: %zu \n", sizeof(x));     // 8 bytes
+    printf("ukuran dari int: %zu \n", sizeof(int)); // 4 bytes
+
+    printf("ukuran dari array x: %zu \n", sizeof(x) / sizeof(int)); // 2
+}
+```
+
+Hal ini dikarenakan ketika kita melempar argumen ke sebuah function dalam
+bentuk array, sebenarnya yang ditambahkan adalah pointer ke sebuah variabel.
+Pointer yang lempar ke function adalah pointer ke elemen pertama, dan itu
+yang diukur oleh function `sizeof()` diatas.
+
+Cara lain yang bisa dilakukan oleh array dengan `sizeof` adalah menghitung
+ukuran array tanpa melakukan deklarasi variabel array, yaitu dengan cara
+`sizeof(int [48])`.
+
+## Array intitalizer
+
+Kita bisa membuat array dengan fixed number.
+```c
+int a[5] = {1, 2, 3, 4, 5};
+```
+
+Aturannya masih sama seperti bahasa pemrograman yang lain, kita tidak bisa
+menambahkan array member lebih dari yang ditentukan, dan kita bisa menulis
+array member kurang dari angka yang sudah ditentukan.
+
+```c
+int a[5] = {1, 2, 4, 5, 6}; // error array member lebih dari 5
+int b[5] = {1, 2, 3}; // valid, array member kurang dari 5
+int c[5] = {1, 2, 3, 0, 0}; // sama seperti int b[5] diatas
+```
+
+Secara default, ketika kita mengisi array member kurang dari angka yang
+sudah ditentukan, maka akan terisi 0 untuk array member yang kosong. 
+Atau kita bisa menuliskan `int d[5] = {0};`, artinya, semua atau sisa dari
+array member akan terisi 0.
+
+Selain itu, kita juga bisa menentukan array member dari index yang tidak 
+berurutan, misalnya kita punya variabel array dengan total 5 member,
+dan kita ingin mengisi index ke-3 saja dengan angka 100 dan sisanya 0.
+```c
+int x[5] = {[3]=100}; // 0 0 0 100 0
+```
+
+Dengan begitu, kita bisa juga menggunakan variabel lain untuk menentukan
+di index mana yang kita ingin isi, contohnya
+
+```c
+int y = 2;
+int x[5] = {2, [y+1] = 100, 1}; // 0 0 2 100 1
+```
+
+## OUT OF BOUNDS
+
+Ketika kita melakukan looping atau membaca array member lebih dari jumlah
+yang sudah ditentukan, bahasa C tidak memberi tahu kita bahwa kode terjadi
+error, tapi bahasa C akan menulis angka random.
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    int i;
+    int a[5] = {22, 37, 3490, 18, 95};
+
+    for (i = 0; i < 10; i++) {  // BAD NEWS: printing too many elements!
+        printf("%d\n", a[i]);
+    }
+}
+```
+
+Nilai yang ditampilkan diluar dari angka yang sudah ditetapkan umumnya
+disebut dengan `undefined behaviour`.
+
+## Multidimensional Array
+
+Kita bisa menambahkan banyak dimensi untuk array.
+```c
+int a[10];
+int b[10][20];
+int c[10][20][30];
+```
+
+Didalam memory akan disimpan dalam [row major order](https://en.wikipedia.org/wiki/Row-_and_column-major_order) yang artinya, dengan 2D array,
+list index pertama dibentuk sebagai row, list kedua dibentuk sebagai kolom.
+Misalnya
+```c
+int a[2][5] = {
+    {1, 2, 3, 4, 5},
+    {6, 7, 8, 9, 10}
+}
+```
+
+kita bisa juga inititalize dengan index secara explisit
+```c
+int a[3][3] = {[0][0]=1, [1][1]=1, [2][2]=1};
+```
+
+jika dibentuk akan menjadi
+```c
+1 0 0
+0 1 0
+0 0 1
+```
+
+## Array dan pointer
+
+Dalam bahasa pemrograman C, jika kita bicara dengan pointer ke array,
+kita sedang membicarakan pointer ke `element pertama` dari sebuah array.
+
+```c
+int a[3] = [1, 2, 3];
+int *p;
+
+p = &a[0]; // jika kita cetak akan menampilkan elemen pertama
+
+// hasilnya akan sama dengan
+
+p = a;
+```
+
+## Passing single dimensional array to function
+Ada 3 cara dalam menuliskan parameter dalam function yang menerima
+single dimensional array.
+
+```c
+void times2(int *a, int len)
+void times3(int a[], int len)
+void times4(int a[5], int len)
+```
+
+Ketika parameter diatas adalah valid dan sama. Dalam penggunaannya,
+jenis pertama lebih banyak digunakan.
+
+## Passing multidimensional array to function
+Bahasa C perlu tahu semua dimensi (kecuali yang pertama) jika
+kita ingin melempar multidimensional array ke dalam function.
+jadi kedua parameter dibawah ini sama dan valid
+```c
+void print_2D_array(int a[2][3]);
+void print_2D_array(int a[][3]);
+```
 
 # String
 
 # Struct
+Bahasa C menyediakan sesuatu yang disebut dengan `struct`, bertujuan
+untuk membungkus banyak variabel berbeda ke dalam satu tempat.
+Ini sangat menguntungkan ketika kita ingin passing variabel ke dalam
+function, dan berguna untuk mengorganisir data dan membuat kode lebih 
+mudah untuk dibaca.
+
+```c
+struct car {
+    char *name;
+    float price;
+    int speed;
+}
+```
+
+struct biasanya ditulis di global scope, diluar semua function sehingga
+struct secara global bisa diakses.
+
+ketika kita ingin menggunakan struct, kita harus mendeklarasikan secara
+utuh yaitu `struct car`, jika kita menuliskan `car` saja maka tidak akan
+bekerja.
+
+```c
+struct car saturn;
+```
+
+dan sekarang kita sudah mendefinisikan variabel dengan tipe data `struct car`
+dengan nama `saturn`.
+
+untuk mengisi value, kita bisa menggunaakn dot operator (`.`).
+
+```c
+saturn.name  = "Saturn";
+saturn.price = 122234.2;
+saturn.speed = 123
+```
+
+## struct initializer
+
+Selain kita melakukan inisiasi variabel lalu memasukkan valuenya secara
+manual satu persatu, kita juga bisa melakukan inisiasi bersamaan dengan 
+variabelnya.
+
+```c
+struct car saturn = {"Saturn", 123.4, 123}
+```
+
+Tentu dalam penulisan diatas harus sesuai dengan urutan dari struct
+yang sudah didefinisikan sebelumnya. Mengatasi hal ini kita bisa melakukan
+iniisiasi value struct berdasarkan namanya.
+
+```c
+struct car saturn = {.speed=123, .name="Saturn"};
+```
+
+Dengan cara diatas, kita bisa melihat bahwa value yang didefinisikan
+tidak harus sesuai dengan urutan struct member, dan didefinisikan
+berdasarkan nama struct member itu sendiri.
+
+## Passing struct to function
+Terdapat 2 cara untuk kita melakukan passing struct ke function
+1. Passing struct.
+2. Passing sebuat pointer dari struct.
 
 
-# Structures
-# Input and Ouput
+pada dasarnya terdapat dua case untuk kita passing pointer ke struct:
+1. Kita membutuhkan function yang bisa melakukan perubahan pada struct
+yang telah ditambahkan ke function tersebut, dan perubahan tersebut
+akan dikembalikan ke caller.
+2. struct dalam size yang besar dan terlalu mahal untuk melakukan copy
+ke stack, jadi hanya melakukan copy sebuah pointer.
+
+Pertama jika kita ingin function melakukan return struct baru dengan value
+baru.
+```c
+struct car {
+    char *name;
+    float price;
+    int speed;
+};
+
+struct car update_name(struct car x, char *new_name){
+    struct car new_struct; // buat struct baru untuk menampung perubahan
+
+    new_struct.name = new_name; // update nama baru
+    new_struct.price = x.price;
+    new_struct.speed = x.speed;
+
+    return new_struct; // return struct setelah perubahan
+}
+
+int main(void){
+    struct car honda = {.name="Honda", .price=123.4, .speed=321};
+
+    struct car isuzu = update_name(honda, "Isuzu");
+    printf("%s\n", isuzu.name); // Isuzu
+    return 0;
+}
+```
+
+Kedua, jika kita ingin perubahan dilakukan secara in-place, atau dalam
+kata lain kita ingin merubah struct langsung ke argumen yang dikirimkan
+ke function
+```c
+struct car {
+    char *name;
+    float price;
+    int speed;
+};
+
+void update_name(struct car *x, char *new_name){
+    // *new_struct.name = new_name; // kode ini error
+
+    (*new_struct).name = new_name; // update nama baru
+}
+
+int main(void){
+    struct car honda = {.name="Honda", .price=123.4, .speed=321};
+    update_name(&honda, "Isuzu");
+    printf("%s\n", honda.name); // Isuzu
+    return 0;
+}
+```
+
+dalam kode diatas ada comment error ketika kita melakukan pointer
+tanpa tanda kurung (`*new_struct.name`) hal ini dikarenakan pointer
+tidak dapat dilakukan dengan dot operator, sehingga kita memerlukan 
+tanda kurung, untuk menandakan pointer yang dimaksud hanya untuk 
+struct, yaitu `new_struct` saja.
+
+## Arrow operator
+Jika sebelumnya kita memerlukan tanda kurung untuk melakukan pointer
+ke sebuah struct, sebenarnya bahasa C memiliki fitur dalam menangani
+hal ini, yaitu dengan arrow operator (`->`) yang digunakan untuk 
+merubah value dari struct member. Dari kode diatas jika kita menggunakan
+arrow operator, bisa dituliskan seperti ini
+
+```c
+void update_name(struct car *x, char *new_name){
+    new_struct->name = new_name; // update nama baru
+}
+```
+
+## Copying struct
+```c
+struct car a, b;
+a = b; // copy struct
+```
+
+Copy diatas merupakan shallow copy, bukan `deep copy`. Semua field
+dicopy apa adanya, termasuk pointer didalamnya.
+
+// TODO: how to deep copy struct
+
+# File Input and Ouput
 # The UNIX Sytem Interface
 
 # Kata Kunci
