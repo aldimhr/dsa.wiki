@@ -1,5 +1,5 @@
 Hello, C!
-https://beej.us/guide/bgc/html/split/file-inputoutput.html#file-inputoutput
+https://beej.us/guide/bgc/html/split/typedef-making-new-types.html
 
 # Intro
   Tulisan ini dibuat berdasarkan sumber-sumber berikut:
@@ -742,6 +742,372 @@ dicopy apa adanya, termasuk pointer didalamnya.
 // TODO: how to deep copy struct
 
 # File Input and Ouput
+
+Ketika kita melakukan apapun terkait I/O di C, kita melakukannya
+melalui bagian bagian data dalam bentuk `FILE*` type. `FILE*` menyimpan
+semua informasi yang dibutuhkan untuk berkomunikasi dengan I/O subsystem
+misalnya, file mana yang dibuka, dimana file tersebut, dan lainnya.
+
+Dalam dokumentasinya `FILE*` disebut dengan `stream` data dari sebuah
+file atau sumber apapun. `FILE*` merupakan special case dari `stream`.
+Terdapat banyak cara untuk stream data ke program lebih dari sekedar
+membaca file.
+
+Sebelum itu, kita akan melihat tiga stream yang open untuk kita dan bisa
+digunakan.
+|FILE* name | Description |
+|---|---|
+|stdin | standard input |
+|stdout | standard output |
+|stderr | standard error |
+
+Sebenarnya, kita sudah menggunakan ini secara implisit. Contohnya dua call
+berikut merupakan hal yang sama
+```c
+printf("Hello, world!");
+fprintf(stdout, "Hello, world!");
+```
+
+## Reading text files
+
+Streams secara umum dibagi menjadi dua cara: text dan binary.
+
+Text streams dibolehkan untuk melakukan significatn transation dari data,
+terutama penerjemahan baris baru ke dalam representasi yang berbeda-beda.
+Text files secara logis merupakan urutan dari baris yang dipisahkan oleh
+newlines, atau data yang selalu diakhiri oleh newline.
+
+sekarang, bagaimana cara kita membaca file dengan c? lets say, kita punya
+file dengan nama `hello.txt`, yang berisi `Hello, world!`.
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    FILE *fp;                      // Variable to represent open file
+
+    fp = fopen("hello.txt", "r");  // Open file for reading
+
+    int c = fgetc(fp);             // Read a single character
+    printf("%c\n", c);             // Print char to stdout
+
+    fclose(fp);                    // Close the file when done
+}
+```
+
+Pertama kita melakukan inisiasi variabel `FILE *` untuk menampung
+file yang akan dibuka menggunakan `fopen()`, didalamnya kita menambahkan
+string `"r"` yang artinya kita dalam mode reading. Selain reading, ada 
+juga yang lain seeprti writeing, appending dan lainnya.
+
+Setelah itu kita menggunakan `fgetc()` function untuk mendapatkan character
+dari stream.
+
+Terakhir, kita clsoe stream menggunakan function `fclose()` ketika sudah
+tidak digunakan lagi. Semua stream akan secara otomatis ditutup ketika
+program exits, tapi lebih baik kita menuliskan secara explicit file apapun
+setelah digunakan.
+
+`FILE *` akan selalu mengingap dimana posisi kita didalam file. Sehingga
+pemanggilan `fetgetc()` secara berulang akan mendapatkan character
+selanjutnya dalam file, hingga akhir.
+
+## End of file: EOF
+
+Terdapat speacial character yang didefinisikan sebagai macro: EOF. 
+Ini merupakan apa yang function `fgetc()` kembalikan ketika sampai pada
+end of the file.
+
+Hal ini merupakan alasan kenapa pada kode diatas hasil dari `fgetc()`
+ditampung pada tipe data `int` bukan tipe data `char` karena EOF bukan
+character dan valuenya diluar range dari `char`. Karena `fgetc()` perlu
+untuk return any bites dan EOF, maka hal ini memerlukan tipe data
+yang lebih luas sehingga bisa menyimpan value tersebut.
+
+dengan EOF kita bisa membaca character dalam file hingga akhir
+```c
+#include <stdio.h>
+
+int main(void){
+  FILE *fp;                     // variable to represent open file
+
+  fp = fopen("hello.txt", "r"); // opeing file for reading
+
+  int c;
+  while((c = fgetc(fp)) != EOF){
+    printf("%c", c);            // ptint it to stdout
+  }
+
+  fclose(fp);                   // close file when done
+                                
+  return 0;
+}
+```
+
+## Reading a line at a time
+
+function `fgets()` digunakan untuk mengambil satu baris dalam satu waktu
+dari sebuah file. Argumen yang dibutuhkan, yaitu pointer ke char buffer
+untuk menampung bytes, a maximum number dari bytes yang akan dibaca, 
+dan FILE * yang akan dibaca. akan mengembalikan NULL ketika mencapai 
+end-of-file atau error. 
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    FILE *fp;
+    char s[1024];  // Big enough for any line this program will encounter
+    int linecount = 0;
+
+    fp = fopen("quote.txt", "r");
+
+    while (fgets(s, sizeof s, fp) != NULL) 
+        printf("%d: %s", ++linecount, s);
+
+    fclose(fp);
+}
+```
+
+## Formatted input
+Kita bisa melakukan formatted output menggunakan `printf()`, `fprintf()`,
+juga `fscanf()`.
+
+Tapi, sedikit catatan ketika kita akan mengguankan `scanf()`.
+Penggunaan `scanf()` dapat berbahaya jika digunakan dengan input yang 
+tidak terpercaya. Jika field widths tidak ditentukan dengan `%s`, berisiko
+menyebabkan buffer overflow. Lebih parah lagi, konversi numerik yang tidak valid
+dapat menyebabkan perikau undefined behaviour. Hal yang aman untuk dilakukan
+dengan input yang untrusted adalah menggunakan `%s` dengan field width, lalu
+menggunakan function seperti `strtol()` atau `strdtod()` untuk melakukan
+konversi.
+
+let say kita punya file dengan nama `whales.txt`
+```txt
+blue 29.9 173
+right 20.7 135
+gray 14.9 41
+humpback 16.0 30
+```
+
+lalu kita akan formatting dari file tersebut
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    FILE *fp;
+    char name[1024];  // Big enough for any line this program will encounter
+    float length;
+    int mass;
+
+    fp = fopen("whales.txt", "r");
+
+    while (fscanf(fp, "%s %f %d", name, &length, &mass) != EOF)
+        printf("%s whale, %d tonnes, %.1f meters\n", name, mass, length);
+
+    fclose(fp);
+}
+```
+
+outputnya
+```txt
+blue whale, 173 tonnes, 29.9 meters
+right whale, 135 tonnes, 20.7 meters
+gray whale, 41 tonnes, 14.9 meters
+humpback whale, 30 tonnes, 16.0 meters
+```
+
+function `fscanf()` akan skip leading whitespace ketika membaca file
+dan return EOF di end-of-file atau error.
+
+## Writing text file
+Sama seperti membaca text stream, kita bisa menggunakan function `fgetc()`,
+`fgets()` dan `fscanf()`. Untuk menulis text buffer juga terdapat 
+function `fputc()`, `fputs()` dan `fprintf()`.
+
+untuk melakukan editing atau writing ke file kita harus passing mode ke 
+"w" sebagai argumen kedua. Membuka exisint file di mode "w" secara langsung
+akan truncate file tersebut ke 0 bytes untuk dilakukan full overwrite.
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    FILE *fp;
+    int x = 32;
+
+    fp = fopen("output.txt", "w");
+
+    fputc('B', fp);
+    fputc('\n', fp);   // newline
+    fprintf(fp, "x = %d\n", x);
+    fputs("Hello, world!\n", fp);
+
+    fclose(fp);
+}
+```
+
+Anyway, karena `stdout` juga merupakan file, kita bisa ubah menjadi
+`fp = stdout;` dan text yang dihasilkan akan ditampilkan di terminal.
+
+## Binary file i/o
+Binary file i/o cara kerjanya sama dengan text i/o, kecuali I/O subsystem
+yang dalam binary file i/o, kita haya dapat raw stream dari bytes.
+
+Perbedaan besarnya, saat kita membuka file, harus ditambahkan 'b' di parameter
+mode. Membaca binary file, buka dengan `rb` mode. Menulis file, buka dengan
+`wb` mode.
+
+Karena ini merupakan stream bytes, dan stream dari bytes dapat berisikan NUL
+character, dan NUL char merupakan end-of-string marker di C, dan jarang
+orang menggunakan `fprintf()`-and-friend function untuk melakukan operasi
+di binary files.
+
+Gantinya, banyak orang menggunakan `fread()` dan `fwrite()`. Functions ini
+read dan write specified number of bytes ke stream.
+
+kode dibawah ini akan write urutan dari vyte values ke disk dalam satu waktu.
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    FILE *fp;
+    unsigned char bytes[6] = {5, 37, 0, 88, 255, 12};
+
+    fp = fopen("output.bin", "wb");  // wb mode for "write binary"!
+
+    // In the call to fwrite, the arguments are:
+    //
+    // * Pointer to data to write
+    // * Size of each "piece" of data
+    // * Count of each "piece" of data
+    // * FILE*
+
+    fwrite(bytes, sizeof(char), 6, fp);
+
+    fclose(fp);
+}
+```
+
+untuk melihat hasilnya kita bisa menggunakan [hexdump](https://en.wikipedia.org/wiki/Hex_dump). karena ketika kita melihat di dalam text editor akan
+menampilkan huruf atau char secara acak.
+
+jika kita tampilkan menggunakan `hexdump`, maka output yang dihasilkan
+```bash
+❯ hexdump -C ./output.bin
+00000000  05 25 00 58 ff 0c                                 |.%.X..|
+00000006
+```
+
+> banyak unix system sudah membawa program `hexdump`. Jadi, kita bisa 
+> menggunakan ini langsung dengan -C ("canonical") switch untuk melihat
+> output yang lebih baik.
+> `00000000` merupakan offset dalam file yang merupakan awal dari output.
+> `05 25 00 58 ff 0c` merupakan byte values (dan ini bisa lebih panjang
+> hinnga 16 bytes per line jika ada bytes lainnya didalam file). 
+> dan di sebelah kanan antara pipe `|` symbol merupakan upaya terbaik
+> hexdump untuk menampilkan char yang sesuai dengan bytes tersebut.
+> Dalam kasus ini kita hanya mencetak data binary acak. Tapi, jika kita
+> mencetak string ASCII ke file, kita akan melihat perbedaan.
+
+selanutnya, kita akan coba untuk membaca file binary tersebut dengan
+program yang berbeda. Program ini akan membuka file binary dan membacanya
+(dengan mode `rb`) dan akan membaca binary dengan looping.
+
+`fread()` memiliki fitur yang mengembalikan angka dari bytes yang dibaca,
+atau 0 jika bertemu EOF.
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    FILE *fp;
+    unsigned char c;
+
+    fp = fopen("output.bin", "rb"); // rb for "read binary"!
+
+    while (fread(&c, sizeof(char), 1, fp) > 0)
+        printf("%d\n", c);
+
+    fclose(fp);
+}
+```
+
+outputnya
+
+```bash
+5
+37
+0
+88
+255
+12
+```
+
+## `struct` dan Number Caveats
+
+Didalam bahasa C kita tidak bisa menyimpan data seperti struct atau angka
+langsung ke dalam file mengguankan `fwrite()` karena masalah **portabilitas**
+yaitu data yang disimpan dalam satu komputer mungkin tidak dibaca dengan 
+benar di komputer lain.
+
+### `struct`: padding
+Padding merupakan ruang kosong ekstra yang seringkali ditambahkan oleh 
+compiler. Kenapa ada padding? karena processor komputer lebih cepat dalam
+mengakses data jika data tersebut berada di alamat memory yang sejajar,
+misalnya kelipatan 4 atau 8 byte.
+
+Masalahnya setiap compiler yang berbeda atau komputer yang berbeda, bisa jadi
+meletakkan padding ini ditempat yang berbeda-beda.
+
+Akibatkan jika kita menulis langsung seperti
+```c
+fwrite(&struct, sizeof(struct), 1, fp);
+```
+maka compiler tidak hanya menulis data aslinya, tapi juga 'sampah' padding
+tersebut. Jika file tersebut dibaca oleh program yang dicompile di komputer
+lain, posisi datanya bisa berantakan.
+
+### Number: endianness
+Komputer memiliki cara yang berbeda dalam mengurutkan bytes dari sebuah angka
+di memory, ini disebut dengan endianness.
+
+Misalnya kita punya angka `0x1234`.
+- Komputer dengan `big-endian` akan menyimpan byte paling signifikan di
+sebelah kiri (12 lalu 34). Hal ini seperti kita menulis akan berurutan
+dari kecil ke besar.
+- Komputer dengan `little-endian` akan menyimpan byte paling tidak signifikan
+di sebelah kiri (34 lalu 12). Cara ini banyak diguanakn processor modern
+seperti Intel atau AMD.
+
+Sehingga ketika kita menyimpan angka `0x1234` di komputer `little-endian`,
+lalu mencoba membaca di komputer `big-endian`, bisa jadi angka tersebut
+dibaca sebagai `0x3412` dan secara nilai ini jauh berbeda.
+
+### Floating point
+Meskipun banyak komputer saat ini menggunakan standard yang sama untuk
+angka desimal seperti `float` atau `double`, tidak ada jaminan 100% bahwa
+semua sistem menggunakan format yang sama. Menulis `float` langsung ke file
+sangat berisiko jika ingin file tersebut dibuka di sistem yang berbeda.
+
+### Serialization
+Solusinya adalah dengan serialization, yaitu proses mengubah data menjadi
+format yang sudah ditentuakn aturannya secara ketat, sehingga tidak peduli
+compiler atau processor apa yang digunakan, hasilnya tetap sama.
+
+Terdapat banyak serialization libarris yang bisa digunakan seperti
+google's protocol buffer.
+
+# `typedef`: Making New Types
+
+
 # The UNIX Sytem Interface
 
 # Kata Kunci
