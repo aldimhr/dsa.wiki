@@ -1,5 +1,6 @@
 Hello, C!
-https://beej.us/guide/bgc/html/split/typedef-making-new-types.html
+https://beej.us/guide/bgc/html/split/pointers2.html#pointers2
+https://beej.us/guide/bgc/html/split/pointers2.html#subtracting-pointers
 
 # Intro
   Tulisan ini dibuat berdasarkan sumber-sumber berikut:
@@ -1106,7 +1107,253 @@ Terdapat banyak serialization libarris yang bisa digunakan seperti
 google's protocol buffer.
 
 # `typedef`: Making New Types
+`typedef` adalah cara untuk membuat type dengan nama baru dari types
+yang ada.
 
+Contohnya, ketika kita ingin membuat tipe data int menjadi antelope;
+```c
+typedef int antelop;
+
+antelope x = 10;
+```
+
+`antelope` digunakan untuk menggantikan tipe data `int` dalam penulisannya,
+meskipun kita masih bisa juga menggunakan `int` daripada `antelope` yang 
+sebelumnya sudah dibuat.
+
+selain itu, bisa juga kita menamai tipe data `int` dengan banyak nama, dengan
+dispisahkan tanda koma `,`.
+
+```c
+typedef int antelope, baget, mushroom;
+```
+
+semuanya, adalah tipe data `int`.
+
+## Scope
+`typedef` umumnya ditulis di file scope atau global sehingga semua function
+bisa menggunakan tipe data baru tersebut.
+
+## `typedef` dan `struct`
+
+kita bisa juga menamai `struct` dengan nama baru menggunakan `typedef`.
+Misalnya, kita memiliki `struct animal` lalu kita ingin rename struct
+tersebut dengan `animal`;
+
+```c
+struct animal {
+    char *name;
+    int leg_count, speed;
+}
+
+typedef struct animal animal;
+
+struct animal y;    // valid
+animal z;           // valid
+```
+
+selain itu, kita bisa menggabungkan `struct` dan `typedef` secara langsung.
+
+```c
+typedef struct animal {
+    char *name;
+    int leg_count, speed;
+} animal;
+```
+
+cara lain bisa menggunakan anonymuous structure.
+
+```c
+typedef struct {
+    char *name;
+    int leg_count, speed;
+} animal;
+```
+
+`struct` diatas tidak memiliki nama, dan langsung diberi alias dengan
+`typedef`.
+
+## `typedef` dan tipe data lainnya
+
+Jika kita menggunakan `typedef` untuk tipe data yang simple seperti `int`,
+akan sangat disayangkan a.k.a useless, `typedef` dibuat untuk membantu kita
+membuat abstract dari tipe data sehingga kita bisa merubahkan lebih mudah
+kedepannya. 
+
+Contohnya kita memiliki `float` dibanyak tempat, dan ada concern kedepannya
+akan berubah menjadi tipe data lain seperti `double` misalnya, dengan begitu
+kita bisa bungkus tipe data tersebut menggunakan `typedef`.
+
+```c
+typedef float app_float;
+
+app_float a, b, c;
+```
+
+suatu saat kita ingin merubah tipe data menjadi `long double`, jadi kita
+hanya perlu merubah tipe data di `typedef` tadi
+
+```c
+typdef long double app_float;
+
+app_float a, b, c;
+```
+
+voila! semua jadi memiliki tipe data `long double` dengan hanya merubah
+satu tipe data saja.
+
+## `typedef` dan pointer
+
+kita bisa juga menggunakan `typedef` dengan pointer.
+
+```c
+typedef int *intptr;
+
+int a = 10;
+intptr b = 20;
+```
+
+cara ini tidak disarankan karena menyembunyikan fakta bahwa b merupakan 
+pointer.
+
+lebih disarankan untuk membuat tipe data pointer secara eksplisit.
+
+
+## `typedef` dan capitalization
+
+kita memiliki banyak cara untuk melakukan capitalization di `typedef`
+
+```c
+typedef struct {
+    int x, y;
+} my_point;         // lower snake case
+
+typedef struct {
+    int x, y;
+} MyPoint;          // CamelCase
+
+typedef struct {
+    int x, y;
+} Mypoint;          // Leading uppercase
+
+typedef struct {
+    int x, y;
+} MY_POINT;         // UPPER SNAKE CASE
+```
+
+C11 specification tidak menentukan harus ditulis seperti apa atau 
+harus menggunakan capitalization seperti apa.
+
+K&R2 banyak menggunakan leading uppercase, tapi beberapa menggunakan
+uppercase dan snake case dengan `_t`
+
+seperti dalam K&R2 'ambil apapun, dan gunakan secara konsisten'.
+
+
+## Array dan `typedef`
+
+array juga memungkinkan digunakan dengan `typedef`
+
+```c
+typedef int five_ints[5];
+
+five_ints x = {1, 2, 3, 4, 5};
+```
+
+seperti sebelumnya, hal ini akan menyembunyikan 'nature of the variable'.
+
+## Pointer Bagian II
+
+### Pointer Arithmetic
+
+Kita bisa melakukan operasi matematika dengan pointer seperti penjumlahan
+dan pengurangan.
+
+Artinya, jika kita punya tipe data dengan pointer, menambahkan angka satu
+akan memindahkan posisi ke memory selanjutnya.
+
+> Penting!
+> Ketika kita menambahkan atau memindahkan pointer ke memory sebelahnya
+> kita harus memastikan pointer ke tempat yang valid sebelum kita melakukan
+> dereference. Jika tidak, akan menghasilkan undefined atau crash.
+
+1. Penambahan dengan pointer
+Lets say, kita punya satu array
+
+```c
+int a[5] = {1, 2, 3, 4, 5};
+```
+
+Mengingat dari materi array dan pointer, bahwa array member ke 0, sama
+dengan pointer ke array itu sendiri. Jika dituliskan
+
+```c
+int a[5] = {1, 2, 3, 4, 5};
+
+int *p = &a[0];
+// akan sama dengan
+int *p = a;
+```
+
+Sekarang, kalo kita coba untuk print dari pointer tersebut akan menghasilkan
+array member pertama yaitu 1
+
+```c
+printf("%d\n", *p); // 1
+```
+
+Ketika kita ingin mengakses member kedua dari array menggunakan pointer
+kita bisa menuliskan seperti ini
+
+```c
+printf("%d\n", *(p + 1)); // 2
+```
+
+Apa yang terjadi pada kode diatas? C tahu bahwa `p` merupakan pointer ke `int`.
+Jadi C tau `sizeof` dari `int` dan C tau untuk skip banyak bytes untuk
+mendapatkan `int` berikutnya.
+
+dan sebenarnya, ketika kita melakukan print pointer `p` itu sama dengan
+ketika kita print `*(p + 0)`
+
+karena angka berapapun jika ditambahkan 0 maka hasilnya angka itu sendiri,
+ketika kita ingin mengambil index ke 0, maka 0 bisa diabaikan.
+
+```c
+printf("%d\n", *p); // 1
+// sama dengan 
+printf("%d\n", *(p + 0)); // 1
+```
+
+dan sebenarnya yang terjadi, ketika kita menambahkan angka di pointer 
+dengan tipe data `int`, pointer akan menunjuk alamat memory sebesar 
+`sizeof(int)` sehingga yang ditampilkan merupakan angka dari index 
+selanjutnya.
+
+### Changing pointer
+
+sebelumnya kita bisa menambahkan integer ke pointer, sekarang kita coba
+langsung merubah pointer terseubt. 
+
+kita bisa melakukan penambahkan integer value langsung ke pointer!
+
+lets say, kita punya array, lalu variabel pointer lainnya mengarah ke array
+tersebut dan kita ingin looping array dari variabel pointer.
+
+```c
+int a[] = {1, 2, 3, 4, 5, 999}
+int *p = &a[0];
+
+while(*p != 999){
+    printf("%d\n", *p);
+    p++;
+}
+```
+
+Ketika kita jalankan, pertama `p` akan mengarah ke item array pertama
+yaitu 1, lalu kita melakukan penambahan pada variabel pointer `p` dan
+akan mengarah ke items array ke 2 yaitu 2, dan akan terus berulang hingga
+item array merupakan 999.
 
 # The UNIX Sytem Interface
 
